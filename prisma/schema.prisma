@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String      @id @default(auto()) @map("_id") @db.ObjectId
+  email          String      @unique
+  password       String
+  name           String
+  avatar         String?
+  targetCalories Int         @default(2000)
+  targetWater    Float       @default(3.0)
+  currentWeight  Float       @default(70.0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  meals          Meal[]
+  activities     Activity[]
+  waterLogs      WaterLog[]
+  weightLogs     WeightLog[]
+}
+
+model Meal {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  category  String
+  calories  Int
+  protein   Float
+  carbs     Float
+  fats      Float
+  timestamp DateTime @default(now())
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Activity {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  duration       Int
+  caloriesBurned Int
+  timestamp      DateTime @default(now())
+  userId         String   @db.ObjectId
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WaterLog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  amount    Float
+  timestamp DateTime @default(now())
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WeightLog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  weight    Float
+  timestamp DateTime @default(now())
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
